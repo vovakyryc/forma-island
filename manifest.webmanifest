@@ -1,0 +1,9 @@
+{
+  "name": "FORMA: твій острів", "short_name": "FORMA", "description": "Тренування, навчання, їжа й слова на твоєму 3D-острові",
+  "lang": "uk", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#6cc4f0", "theme_color": "#6cc4f0",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
