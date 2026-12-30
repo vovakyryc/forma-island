@@ -42,6 +42,10 @@ export function normalize(raw, today) {
   if (a.timer && !(str(a.timer.subject) && n(a.timer.end))) a.timer = null; if (!['auto', 'light', 'dark'].includes(a.theme)) a.theme = 'auto'; if (!isDay(a.backup)) a.backup = null;
   a.study.subjects = a.study.subjects.filter(str); for (const k in a.water) if (!isDay(k) || !n(a.water[k])) delete a.water[k]; for (const k in a.studyLog) if (!isDay(k) || !Array.isArray(a.studyLog[k])) delete a.studyLog[k];
   for (const k in a.lessons) if (!Array.isArray(a.lessons[k])) delete a.lessons[k]; else a.lessons[k] = a.lessons[k].filter(str);
+  // Файл копії могла змінити чужа людина: у номерах записів і значках не лишаємо нічого, що може стати кодом сторінки.
+  const setOk = q => q && str(q.e) && n(q.w) && n(q.r), clean = l => l.filter(setOk).map(q => ({ ...q, w: +q.w, r: +q.r }));
+  a.sessions = a.sessions.map(s => ({ ...s, sets: clean(s.sets) })); if (a.active) { a.active.sets = clean(a.active.sets); a.active.list = a.active.list.filter(exOk); if (!a.active.list.length) a.active = null; else a.active.at = Math.min(a.active.list.length - 1, Math.max(0, a.active.at | 0)); }
+  const scrub = (o, deep = 0) => { if (!o || typeof o !== 'object' || deep > 8) return; for (const k in o) { const v = o[k]; if (k === 'id' && v != null && !/^[\w-]{1,40}$/.test(v)) o[k] = uid(); else if ((k === 'emoji' || k === 'unit') && v != null) o[k] = str(v) ? v.replace(/[<>&"'`]/g, '').slice(0, 16) : ''; else scrub(v, deep + 1); } }; scrub(a);
   return a;
 }
 

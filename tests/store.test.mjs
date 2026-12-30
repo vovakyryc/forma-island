@@ -55,6 +55,19 @@ test('стан острова: пора доби, сад, ліс', () => {
 });
 test('чужий або зіпсований файл не ламає дані', () => {
   for (const bad of [null, 5, 'x', [], {}, { xp: 'ні', meals: [{ d: 1 }, null], cards: [{}], gym: null, island: [], goals: { water: 'a' }, tasks: [3], water: { x: 1 }, sessions: [null], active: { d: 'x' }, homework: [{ text: 5 }], study: { subjects: [1, 'Фізика'] } }]) { const s = S.normalize(bad, D); S.refresh(s, D); S.quests(s, D); S.islandState(s, at()); a.equal(s.goals.water, 2000); a.ok(s.gym.program.length === 3); }
-  const s = mk(s => { s.name = 'Тест'; s.ready = true; s.gym.place = 'gym'; s.gym.program = structuredClone(PROGRAMS.gym); s.lessons = { 1: ['Алгебра'] }; s.active = { d: D, title: 'x', list: [], sets: [], start: 1 }; S.addPack(s, 'food', D); S.buy(s, 'cap', D); }); a.deepEqual(S.normalize(JSON.parse(JSON.stringify(s)), D), s);
+  const s = mk(s => { s.name = 'Тест'; s.ready = true; s.gym.place = 'gym'; s.gym.program = structuredClone(PROGRAMS.gym); s.lessons = { 1: ['Алгебра'] }; s.active = { d: D, title: 'x', emoji: '💪', list: [{ name: 'Планка', sets: 3, reps: 30, unit: 'с' }], sets: [set('Планка', 0, 30)], start: 1, at: 0 }; S.addPack(s, 'food', D); S.buy(s, 'cap', D); }); a.deepEqual(S.normalize(JSON.parse(JSON.stringify(s)), D), s);
 });
 test('дані з рідного застосунку на місці', () => { a.equal(PACKS.length, 10); a.ok(PACKS.every(p => p.words.length === 20)); a.equal(DISHES.length, 42); a.equal(SHOP.length, 27); });
+
+test('підроблена копія не проносить код сторінки', () => {
+  const X = '"><img src=x onerror=1>', d = '2026-12-30', set = { e: 'Присідання', w: X, r: X };
+  const s = S.normalize({ v: 1, xp: [], meals: [{ id: X, d, type: 'lunch', name: 'Борщ', emoji: X, kcal: X }], cards: [{ id: X, deck: 'a', front: 'a', back: 'b', emoji: X }], homework: [{ id: X, text: 'a' }], tasks: [{ id: X, text: 'a' }],
+    gym: { program: [{ title: 'День', emoji: X, list: [{ name: 'a', sets: X, reps: 5 }, { name: 'б', sets: 3, reps: 5, unit: X }] }] }, sessions: [{ d, title: 'a', min: 5, sets: [set, { e: 'a', w: 10, r: 5 }] }],
+    active: { d, title: 'a', emoji: X, at: 99, list: [{ name: 'a', sets: 3, reps: X }, { name: 'б', sets: 3, reps: 8 }], sets: [set] } }, d);
+  const bad = []; (function walk(o, path) { for (const k in o) { const v = o[k]; if (typeof v === 'string' && /[<>"]/.test(v)) bad.push(path + k); else if (v && typeof v === 'object') walk(v, path + k + '.'); } })(s, '');
+  a.deepEqual(bad, []); a.equal(s.sessions[0].sets.length, 1); a.equal(s.active.sets.length, 0); a.equal(s.active.list.length, 1); a.equal(s.active.at, 0); a.equal(s.gym.program[0].list.length, 1);
+});
+test('звичайна копія після читання не змінюється', () => {
+  const s = S.fresh('2026-12-30'); s.meals.push({ id: S.uid(), d: '2026-12-30', type: 'lunch', name: 'Борщ', emoji: '🍲', grams: 350, kcal: 172, p: 6, f: 7, c: 20 }); s.sessions.push({ d: '2026-12-30', title: 'Ноги', min: 20, sets: [{ e: 'Присідання', w: 0, r: 12 }] });
+  a.deepEqual(S.normalize(JSON.parse(JSON.stringify(s)), '2026-12-30'), s);
+});
